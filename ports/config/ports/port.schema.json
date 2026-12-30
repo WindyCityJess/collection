@@ -337,13 +337,17 @@
       "description": "What shows that the game's files are there.",
       "type": "object",
       "required": [
-        "missing-msg",
         "editions"
       ],
       "additionalProperties": false,
       "properties": {
+        "built-in": {
+          "description": "A bundled program includes all game data. Give one edition without a file, and no missing-msg, install or download.",
+          "type": "boolean",
+          "default": false
+        },
         "missing-msg": {
-          "description": "What the page asks for when there is none.",
+          "description": "What the page asks for when there is none. Needed, but for built-in.",
           "type": "string",
           "minLength": 1
         },
@@ -381,7 +385,7 @@
                 "minLength": 1
               },
               "file": {
-                "description": "A file or folder that this edition has. Left out with side-by-side, and for a port with its own main, which looks for itself.",
+                "description": "A file or folder that this edition has. Left out with side-by-side, with built-in, and for a port with its own main, which looks for itself.",
                 "type": "string",
                 "pattern": "^[^/\\\\]"
               }
