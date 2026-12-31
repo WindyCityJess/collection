@@ -43,14 +43,16 @@ TABLES = ('games core_names core_files descs systems categories porters settings
           'art_containers art_container_dispatch art_recipes art_thumbs art_test music_sources music_names '
           'music_tables gamecfg_defs gamecfg').split()
 
-CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2'}
+CORE_FILES = {'gl': None, 'es2': 'es2core/Pinedra ES2', 'vr2': 'vr2core/Pinedra SPEC VR2',
+              'hornet': 'hornetcore/Pinedra Hornet', 'hng64': 'hng64core/Pinedra HyperNG64'}
 # the Games page's menu, System: the platforms by their first word or whole name, anything else is SYS_OTHER
 SYSTEMS = {'Arcade': 'SYS_ARCADE', 'Dreamcast': 'SYS_DREAMCAST', 'PC': 'SYS_PC', 'GameCube': 'SYS_GAMECUBE',
            'Nintendo 64': 'SYS_N64', 'PlayStation 2': 'SYS_PS2', 'PSP': 'SYS_PSP'}
 # ... and Category: what categories may name, in the menu's order (config.c, CAT_FPS and on)
-CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP', 'Fighting': 'CAT_FIGHTING',
-              'Platformers': 'CAT_PLATFORM', 'Action & adventure': 'CAT_ACTION', 'Racing, flying & sports': 'CAT_RACING',
-              'Strategy & simulation': 'CAT_STRATEGY', 'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Demos': 'CAT_DEMO'}
+CATEGORIES = {'First-person shooters': 'CAT_FPS', "Shoot 'em ups": 'CAT_SHMUP', 'Lightgun': 'CAT_LIGHTGUN',
+              'Fighting': 'CAT_FIGHTING', 'Platformers': 'CAT_PLATFORM', 'Action & adventure': 'CAT_ACTION',
+              'Racing, flying & sports': 'CAT_RACING', 'Strategy & simulation': 'CAT_STRATEGY',
+              'Puzzle & skill': 'CAT_PUZZLE', 'Arcade': 'CAT_ARCADE', 'Doujin': 'CAT_DOUJIN', 'Demos': 'CAT_DEMO'}
 COMMON_SETTINGS = ('none', 'mips', 'dl', 'bios')
 SOURCES = {'copy-only': -1, 'pc': 0, 'gog-setup': 1, 'gog-installed': 2}
 LAYERS = {'picture': 'K_PIC', 'doom': 'K_DOOMPIC', 'doom-logo': 'K_DOOMLOGO', 'raw320': 'K_RAW320',
@@ -336,16 +338,19 @@ class Package:
         size = g.get('size-mb', int)
         if size:
             out.row('install_sizes', '        { %s, %s },' % (c(key), size))
+        flags = []
         if install:
-            self.install(out, key, install)
+            flags += ['GF_PREPARE'] if self.install(out, key, install) else []
             install.done()
         for i, n in enumerate(g.tables('download')):
             self.download(out, key, name, i, n)
             n.done()
         settings = g.table('settings', False)
         if settings:
-            self.settings(out, key, settings)
+            flags += self.settings(out, key, settings)
             settings.done()
+        if flags:
+            out.row('flags', '    { %s, %s },' % (c(key), ' | '.join(flags)))
         artwork = g.table('artwork', False)
         if not artwork:
             g.fail('no picture for its tile: [[game.artwork.picture]] or [game.artwork.thumbnail]')
@@ -464,6 +469,7 @@ class Package:
             node.fail('the step "prepare" and ports/%s/prepare.sh go together: one is missing' % self.folder.name)
         for n in sum(steps.values(), []):
             n.done()
+        return 'prepare' in steps
 
     @staticmethod
     def files(node):
@@ -662,11 +668,9 @@ class Package:
         if sizes:
             out.row('resolutions', '    { %s, %s },' % (c(key), c(' '.join(sizes))))
         flags = [name for name, on in (('GF_OWN_240', node.flag('low-resolution')), ('GF_PACED', node.flag('paced')),
-                                    ('GF_FIXED', node.flag('fixed-sizes'))) if on]
+                                    ('GF_FIXED', node.flag('fixed-sizes')), ('GF_ANALOG_ONLY', node.flag('analog-video-only'))) if on]
         if 'GF_FIXED' in flags and not sizes:
             node.fail('fixed-sizes without sizes')
-        if flags:
-            out.row('flags', '    { %s, %s },' % (c(key), ' | '.join(flags)))
         if node.pick('vsync', {'on': 0, 'game': 1}, 'on'):
             out.vsync.append(key)
         row, vr2 = node.get('row'), [number(r) for r in node.list('vr2-rows')]
@@ -704,6 +708,7 @@ class Package:
                 c(height), c(mode), table, 'N(%s)' % table if modes else '0',
                 '%s, %s_FIRST, %d' % (c(group), table, self.mode_groups[modes]) if group else 'NULL, NULL, 0'))
             n.done()
+        return flags
 
     @staticmethod
     def placement(n):

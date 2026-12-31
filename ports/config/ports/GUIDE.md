@@ -92,8 +92,9 @@ size-mb = 40
 - `platform` is what the original game came out on: `"PC"`, `"Arcade (NAOMI)"`, `"GameCube"`. Of several, those whose
   version the port plays.
 - `categories` is where players find the game in the Games page's menu: `"First-person shooters"`, `"Shoot 'em ups"`,
-  `"Fighting"`, `"Platformers"`, `"Action & adventure"`, `"Racing, flying & sports"`, `"Strategy & simulation"`,
-  `"Puzzle & skill"`, `"Arcade"` or `"Demos"`. One is enough. Name a second where players look for it in both.
+  `"Lightgun"`, `"Fighting"`, `"Platformers"`, `"Action & adventure"`, `"Racing, flying & sports"`, `"Strategy & simulation"`,
+  `"Puzzle & skill"`, `"Arcade"`, `"Doujin"` or `"Demos"`. One is enough. Name more where players look for it in each.
+  `"Doujin"` is for the games of hobby developers in Japan, and stands beside the kind of game.
 - `developers`, `publishers` and `year` are the original game's first release, not the port's. Look them up, and name the
   page in a `[[game.source]]` (below). `publishers` has each region's publisher where they differ, but no distributor.
 - These, `title` and `blurb` are in every file, as `authors` and `repo` are. What you can't find out stays empty (but `authors`): `[]`,
@@ -119,6 +120,8 @@ note = "The PC version"
 |---|---|
 | It needs OpenGL ES 2 | `cores = [{ gpu = "es2" }]` |
 | It is a Dreamcast or NAOMI program for the SPEC VR2 core | `cores = [{ gpu = "vr2" }]` |
+| It is a game of Konami's Hornet board | `cores = [{ gpu = "hornet" }]` |
+| It is a game of SNK's Hyper Neo Geo 64 | `cores = [{ gpu = "hng64" }]` |
 | The port expects another core name | `cores = [{ name = "ACGC" }]` |
 
 ## 4. What shows that it is installed
@@ -616,7 +619,7 @@ A game: one tile in Pinedra Collection.
 | `id` | text | Unique among all games. Left out for the package's main game, which has the package's id and is started by run.sh. Another one is started by ID.sh. Its settings are kept in settings/ID.cfg. |
 | **`title`** | text | The original game's title. |
 | **`platform`** | texts | What the original game came out on: "PC", "Arcade (NAOMI)", "GameCube". Of several, those whose version the port plays. [] where it is not known. |
-| **`categories`** | texts | Where the game is found in the Games page's menu, Category: one, or a second where players look for it in both. |
+| **`categories`** | texts | Where the game is found in the Games page's menu, Category: one, or more where players look for it in each. Doujin is for the free or small games of hobby developers in Japan, beside the kind of game. |
 | **`developers`** | texts | Who made the original game. [] where it is not known. |
 | **`publishers`** | texts | Who published the original game. [] where it is not known. |
 | **`year`** | whole number or `""` | The original's first release, not the port's. "" where it is not known. |
@@ -650,7 +653,7 @@ An entry.
 | Key | Value | What |
 |---|---|---|
 | `name` | text | The core's name, which MiSTer.ini's sections and the controller maps go by. Without it, "p_" and the title. |
-| `gpu` | `"gl"`, `"es2"`, `"vr2"` | The FPGA core that draws.<br>gl: Pinedra GPU, which most games share<br>es2: Pinedra GPU with the OpenGL ES 2 profile<br>vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs |
+| `gpu` | one of the names listed | The FPGA core that draws.<br>gl: Pinedra GPU, which most games share<br>es2: Pinedra GPU with the OpenGL ES 2 profile<br>vr2: Pinedra SPEC VR2, for Dreamcast and NAOMI programs<br>hornet: Pinedra Hornet, for the games of Konami's Hornet board<br>hng64: Pinedra HyperNG64, for the games of SNK's Hyper Neo Geo 64 |
 
 ### `[game.data]`
 
@@ -879,6 +882,7 @@ The rows of the game's settings page beyond the ones every game has, and what ho
 | `low-resolution` | true or false | The game's own picture has 240 lines or fewer, so nothing is lost at 640 x 240. |
 | `fixed-sizes` | true or false | Its engine takes those sizes and no other, so the window is not made smaller for a TV's visible area: the driver scales the picture. |
 | `paced` | true or false | Its logic takes one step a picture, so the page has no Vertical sync and no Frame rate row. |
+| `analog-video-only` | true or false | The game draws through its core and not through Pinedra's driver: of the page's video settings only Analog video reaches it. |
 | `vsync` | `"on"`, `"game"` | Vertical sync without a choice of the player's.<br>on: for every new title<br>game: the engine decides. Older titles only: launcher/settings.sh lists them too |
 | `row` | text | The row after the common ones: the id of a setting below, or of a row of config.c: mips (Mipmaps), dl (Auto download), bios (NAOMI BIOS). Without it, Textures. "none" where no texture is mipmapped or converted. |
 | `vr2-rows` | texts | The same on the vr2 core, two at most. Without it, none. |
